@@ -1,5 +1,5 @@
 /**
- * VoteGuide India — Basic Test Suite
+ * Constituent — Basic Test Suite
  * Run: node test.js
  * Requires server running on PORT (default 8080)
  */
@@ -35,6 +35,9 @@ await test('Health body has required fields', async () => {
   const res = await fetch(`${BASE}/api/health`);
   const body = await res.json();
   assert.equal(body.status, 'ok');
+  assert.equal(body.service, 'Constituent');
+  assert.equal(body.chatModel, 'gemini-3.1-flash-lite-preview');
+  assert.equal(body.ttsModel, 'gemini-2.5-flash-preview-tts');
   assert.equal(typeof body.timestamp, 'string');
   assert.equal(typeof body.aiReady, 'boolean');
 });
@@ -115,6 +118,27 @@ if (process.env.GEMINI_API_KEY) {
 } else {
   console.log('\n── Chat live skipped (GEMINI_API_KEY not set) ──');
 }
+
+/* ── TTS endpoint validation ─────────────────── */
+console.log('\n── TTS validation ──────────────────────────');
+
+await test('POST /api/tts with no body returns 400', async () => {
+  const res = await fetch(`${BASE}/api/tts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({}),
+  });
+  assert.equal(res.status, 400);
+});
+
+await test('POST /api/tts with empty text returns 400', async () => {
+  const res = await fetch(`${BASE}/api/tts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: '   ' }),
+  });
+  assert.equal(res.status, 400);
+});
 
 /* ── Security headers ────────────────────────── */
 console.log('\n── Security headers ────────────────────────');

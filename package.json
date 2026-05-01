@@ -10,7 +10,7 @@
     "test": "node test.js"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.21.0",
+    "@google/generative-ai": "^0.24.1",
     "compression": "^1.8.1",
     "dotenv": "^17.4.2",
     "express": "^4.18.2",

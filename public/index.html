@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoteGuide India — Understand Your Democracy</title>
-  <meta name="description" content="Interactive assistant to help Indian citizens understand the election process, timelines, voter registration, and more. Powered by Gemini AI." />
+  <title>Constituent — Because every vote represents a voice.</title>
+  <meta name="description" content="Constituent is your guide to India's democracy. Understand elections, timelines, voter registration, EVM technology, and more. Powered by Gemini AI." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -33,22 +33,71 @@
   <!-- HEADER -->
   <header class="header" role="banner">
     <div class="container header-inner">
-      <a href="#" class="logo" aria-label="VoteGuide India home">
+      <a href="#" class="logo" aria-label="Constituent home">
+        <!-- Logo: stylized fingerprint + vote mark -->
         <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <rect width="32" height="32" rx="8" fill="#111111"/>
-          <path d="M8 22V14l8-6 8 6v8H8z" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
-          <rect x="13" y="16" width="6" height="6" rx="1" stroke="#FF9933" stroke-width="1.5"/>
-          <circle cx="16" cy="11" r="1.5" fill="#FF9933"/>
-          <path d="M16 8v2" stroke="#FF9933" stroke-width="1.5" stroke-linecap="round"/>
+          <rect width="32" height="32" rx="8" fill="#0D1017"/>
+          <circle cx="16" cy="16" r="11" stroke="#FF9933" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.4"/>
+          <circle cx="16" cy="16" r="7" stroke="#FF9933" stroke-width="1.3" opacity="0.65"/>
+          <circle cx="16" cy="16" r="3.5" fill="#FF9933"/>
+          <path d="M13.5 16l2 2 3.5-3.5" stroke="#0D1017" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16 5v2M16 25v2M5 16h2M25 16h2" stroke="#138808" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
         </svg>
-        <span class="logo-text">VoteGuide <span class="logo-sub">India</span></span>
+        <span class="logo-text">Constituent</span>
       </a>
       <nav class="nav" role="navigation" aria-label="Main navigation">
         <a href="#chat" class="nav-link">Ask AI</a>
         <a href="#timeline" class="nav-link">Timeline</a>
         <a href="#find-booth" class="nav-link">Find Booth</a>
         <a href="#learn" class="nav-link">Learn</a>
-        <div id="google_translate_element" class="translate-widget" aria-label="Translate page"></div>
+
+        <!-- Accessibility dropdown: Translate + TTS -->
+        <div class="a11y-wrapper" id="a11yWrapper">
+          <button class="a11y-toggle" id="a11yToggle" aria-haspopup="true" aria-expanded="false" aria-label="Accessibility tools — Translate and Text-to-Speech">
+            <!-- Accessibility person icon -->
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="3.5" r="2" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M3 8c1.5-1 2.5-1.5 5-1.5S12 7 13 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M5.5 8.5L4 13h8l-1.5-4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M8 8.5v2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <span>Accessibility</span>
+            <svg class="a11y-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+              <path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div class="a11y-panel" id="a11yPanel" hidden>
+            <!-- Translate section -->
+            <div class="a11y-section">
+              <div class="a11y-section-label">
+                <!-- Globe / translate icon -->
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M1.5 7h11M7 1.5c-1.5 1.5-2.5 3.2-2.5 5.5s1 4 2.5 5.5M7 1.5c1.5 1.5 2.5 3.2 2.5 5.5s-1 4-2.5 5.5" stroke="currentColor" stroke-width="1.2"/>
+                </svg>
+                <span>Translate Page</span>
+              </div>
+              <div id="google_translate_element" class="a11y-translate-el"></div>
+            </div>
+
+            <div class="a11y-sep" aria-hidden="true"></div>
+
+            <!-- TTS section -->
+            <button class="a11y-tts-btn" id="ttsBtn" aria-pressed="false" aria-label="Read last AI response aloud using Gemini 2.5 Flash TTS">
+              <div class="a11y-section-label">
+                <!-- Speaker / sound-wave icon -->
+                <svg id="ttsIcon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M2 5H4.5L8 2v10L4.5 9H2V5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                  <path d="M10 4.5c.8.8 1 1.7 1 2.5s-.2 1.7-1 2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                  <path d="M11.5 2.5c1.4 1.4 1.5 3 1.5 4.5s-.1 3.1-1.5 4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+                </svg>
+                <span id="ttsLabel">Read Last Response</span>
+              </div>
+              <span class="a11y-hint">Gemini 2.5 Flash TTS</span>
+            </button>
+          </div>
+        </div>
       </nav>
       <a href="#chat" class="btn btn-primary btn-sm nav-cta">Ask a Question</a>
     </div>
@@ -66,8 +115,8 @@
         </svg>
         Powered by Gemini AI · India's 2024 Election Data
       </div>
-      <h1 class="hero-title">Understand <span>India's</span><br/>Democratic Process</h1>
-      <p class="hero-desc">From voter registration to result declaration — your complete guide to Indian elections. Ask questions, explore timelines, find your polling booth.</p>
+      <h1 class="hero-title">Your Voice in <span>India's</span><br/>Democracy</h1>
+      <p class="hero-desc">Because every vote represents a voice. From voter registration to result declaration — understand, participate, and engage with Indian democracy.</p>
       <div class="hero-actions">
         <a href="#chat" class="btn btn-primary">Ask the AI Assistant</a>
         <a href="#timeline" class="btn btn-ghost">View Election Timeline</a>
@@ -209,7 +258,7 @@
               </svg>
             </button>
           </div>
-          <p class="chat-disclaimer">VoteGuide provides educational information only. For official guidance, visit <a href="https://www.eci.gov.in" target="_blank" rel="noopener">eci.gov.in</a> or call 1950.</p>
+          <p class="chat-disclaimer">Constituent provides educational information only. For official guidance, visit <a href="https://www.eci.gov.in" target="_blank" rel="noopener">eci.gov.in</a> or call 1950.</p>
         </div>
       </div>
     </div>
@@ -419,21 +468,31 @@
       </div>
 
       <div class="booth-grid">
-        <div class="booth-card booth-map">
-          <div class="booth-map-inner" id="mapContainer">
-            <div class="map-placeholder" id="mapPlaceholder">
-              <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                <circle cx="20" cy="18" r="8" stroke="#AAAAAA" stroke-width="1.5"/>
-                <path d="M20 10v16M14 18h12" stroke="#AAAAAA" stroke-width="1.5" stroke-linecap="round"/>
-                <path d="M20 36c0 0-12-9-12-18a12 12 0 0124 0c0 9-12 18-12 18z" stroke="#AAAAAA" stroke-width="1.5" stroke-linejoin="round"/>
-              </svg>
-              <p>Enter your constituency below to search nearby polling stations</p>
-              <div class="map-search">
-                <input type="text" id="locationInput" placeholder="Enter constituency name or district..." class="map-input" aria-label="Search polling station by constituency"/>
-                <button class="btn btn-primary btn-sm" onclick="searchPollingStation()">Search</button>
-              </div>
+        <div class="booth-card booth-search-card">
+          <div class="booth-search-inner">
+            <!-- Location pin icon -->
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true" class="booth-pin-icon">
+              <circle cx="22" cy="19" r="9" stroke="#FF9933" stroke-width="1.5"/>
+              <circle cx="22" cy="19" r="3.5" fill="#FF9933"/>
+              <path d="M22 8v2M22 30v2M11 19H9M35 19h-2" stroke="#FF9933" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+              <path d="M22 40C22 40 10 30 10 19a12 12 0 0124 0c0 11-12 21-12 21z" stroke="#FF9933" stroke-width="1.5" stroke-linejoin="round" fill="rgba(255,153,51,0.06)"/>
+            </svg>
+            <h3 class="booth-search-title">Find Your Polling Booth</h3>
+            <p class="booth-search-desc">Enter your constituency or district name. We'll open the official ECI Electoral Search portal for precise results.</p>
+            <div class="booth-search-row">
+              <input type="text" id="locationInput" placeholder="e.g. Chandni Chowk, Mumbai North…" class="map-input" aria-label="Search polling station by constituency"/>
+              <button class="btn btn-primary btn-sm" onclick="searchPollingStation()">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.3"/>
+                  <path d="M9.5 9.5l2.5 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                Search
+              </button>
             </div>
-            <iframe id="mapsEmbed" class="maps-iframe" style="display:none" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" aria-label="Google Maps polling station search"></iframe>
+            <div id="boothResult" class="booth-result" style="display:none"></div>
+            <p class="booth-official-note">
+              Powered by <a href="https://electoralsearch.eci.gov.in" target="_blank" rel="noopener" class="booth-link">electoralsearch.eci.gov.in</a> · Official ECI Portal
+            </p>
           </div>
         </div>
 
@@ -522,7 +581,7 @@
           </div>
           <h3 class="learn-title">Election Commission of India</h3>
           <p class="learn-desc">Constitutional body under Article 324. Three-member commission: 1 Chief Election Commissioner + 2 Election Commissioners. Controls all elections to Parliament and State Legislatures.</p>
-          <button class="learn-ask" data-prompt="Tell me about the Election Commission of India — its powers, composition, and role." onclick="triggerQuickPrompt(this)">Ask AI about ECI</button>
+          <button class="learn-ask" data-prompt="Tell me about the Election Commission of India — its powers, composition, and role." onclick="fillPrompt(this)">Ask AI about ECI</button>
         </div>
 
         <div class="learn-card">
@@ -536,7 +595,7 @@
           </div>
           <h3 class="learn-title">Model Code of Conduct</h3>
           <p class="learn-desc">Activates the moment election schedule is announced. Prohibits use of government machinery, discriminatory speeches, and bribing voters. Governs party manifestos and campaign finance.</p>
-          <button class="learn-ask" data-prompt="What is the Model Code of Conduct in Indian elections and what does it prohibit?" onclick="triggerQuickPrompt(this)">Ask AI about MCC</button>
+          <button class="learn-ask" data-prompt="What is the Model Code of Conduct in Indian elections and what does it prohibit?" onclick="fillPrompt(this)">Ask AI about MCC</button>
         </div>
 
         <div class="learn-card">
@@ -549,7 +608,7 @@
           </div>
           <h3 class="learn-title">NOTA — None of the Above</h3>
           <p class="learn-desc">Available on every EVM since 2013 (Supreme Court order). NOTA votes are counted but don't invalidate results. 2024's Indore constituency recorded 2.18 lakh NOTA votes — a record 16.28%.</p>
-          <button class="learn-ask" data-prompt="What is NOTA in Indian elections? How does it work and what impact does it have?" onclick="triggerQuickPrompt(this)">Ask AI about NOTA</button>
+          <button class="learn-ask" data-prompt="What is NOTA in Indian elections? How does it work and what impact does it have?" onclick="fillPrompt(this)">Ask AI about NOTA</button>
         </div>
 
         <div class="learn-card">
@@ -561,7 +620,7 @@
           </div>
           <h3 class="learn-title">Postal Ballot Voting</h3>
           <p class="learn-desc">Armed forces, senior citizens (80+), persons with disabilities, and election duty staff can vote without visiting a booth. Apply via Form 12D with the Returning Officer before the cutoff.</p>
-          <button class="learn-ask" data-prompt="Who is eligible for postal ballot voting in India and how do I apply?" onclick="triggerQuickPrompt(this)">Ask AI about Postal Ballot</button>
+          <button class="learn-ask" data-prompt="Who is eligible for postal ballot voting in India and how do I apply?" onclick="fillPrompt(this)">Ask AI about Postal Ballot</button>
         </div>
 
         <div class="learn-card">
@@ -573,7 +632,7 @@
           </div>
           <h3 class="learn-title">2024 Lok Sabha Results</h3>
           <p class="learn-desc">7 phases from April 19 – June 1, 2024. Counting on June 4. BJP won 240 seats (lost outright majority). NDA formed government with 293 seats. Congress won 99 — best since 2009.</p>
-          <button class="learn-ask" data-prompt="What were the key results and highlights of the 2024 Lok Sabha elections?" onclick="triggerQuickPrompt(this)">Ask AI about 2024 Results</button>
+          <button class="learn-ask" data-prompt="What were the key results and highlights of the 2024 Lok Sabha elections?" onclick="fillPrompt(this)">Ask AI about 2024 Results</button>
         </div>
 
         <div class="learn-card">
@@ -587,7 +646,7 @@
           </div>
           <h3 class="learn-title">EVM Security</h3>
           <p class="learn-desc">India's EVMs are standalone machines — no internet, no Bluetooth. Tamper-proof seals, tested before each election. Max 5 votes/minute. VVPAT adds paper audit trail since 2019.</p>
-          <button class="learn-ask" data-prompt="Are Indian EVMs secure? How is tampering prevented?" onclick="triggerQuickPrompt(this)">Ask AI about EVM Security</button>
+          <button class="learn-ask" data-prompt="Are Indian EVMs secure? How is tampering prevented?" onclick="fillPrompt(this)">Ask AI about EVM Security</button>
         </div>
 
       </div>
@@ -607,9 +666,9 @@
             <rect x="13" y="16" width="6" height="6" rx="1" stroke="#FF9933" stroke-width="1.5"/>
             <circle cx="16" cy="11" r="1.5" fill="#FF9933"/>
           </svg>
-          <span class="logo-text">VoteGuide India</span>
+          <span class="logo-text">Constituent</span>
         </a>
-        <p class="footer-tagline">Educating India's democracy, one voter at a time.</p>
+        <p class="footer-tagline">Because every vote represents a voice.</p>
       </div>
       <div class="footer-links">
         <div class="footer-col">
@@ -628,7 +687,7 @@
     </div>
     <div class="footer-bottom">
       <div class="container">
-        <p class="footer-disclaimer">VoteGuide India is an educational tool built for Prompt Wars 2025. Not affiliated with ECI. For official guidance, visit <a href="https://www.eci.gov.in" target="_blank" rel="noopener">eci.gov.in</a>. AI responses may contain inaccuracies — always verify with official sources.</p>
+        <p class="footer-disclaimer">Constituent is an educational tool built for Prompt Wars 2025 (Hack2Skill). Not affiliated with ECI. For official guidance, visit <a href="https://www.eci.gov.in" target="_blank" rel="noopener">eci.gov.in</a>. AI responses may contain inaccuracies — always verify with official sources.</p>
       </div>
     </div>
   </footer>
