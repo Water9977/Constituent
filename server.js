@@ -54,7 +54,7 @@ app.use(compression());
 const globalLimiter = rateLimit({ windowMs: 60_000, max: 120, standardHeaders: true, legacyHeaders: false });
 const chatLimiter   = rateLimit({ windowMs: 60_000, max: 20,  standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many requests. Please wait a moment and try again.' } });
-const ttsLimiter    = rateLimit({ windowMs: 60_000, max: 10,  standardHeaders: true, legacyHeaders: false,
+const ttsLimiter    = rateLimit({ windowMs: 60_000, max: 60,  standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many TTS requests. Please wait a moment.' } });
 
 app.use(globalLimiter);
@@ -125,7 +125,7 @@ const SYSTEM_PROMPT = `You are Constituent AI — an expert, neutral assistant o
 - NRIs: Can register in constituency listed in passport
 
 ### HOW TO REGISTER (FORM 6)
-1. Online: nvsp.in or voters.eci.gov.in → "New Voter Registration"
+1. Online: voters.eci.gov.in → "New Voter Registration"
 2. Voter Helpline App (iOS/Android)
 3. Physical Form 6 from ERO/BLO
 - Documents: Age proof + address proof + photo
@@ -166,7 +166,7 @@ Process: File Form 12D with Returning Officer → ballot sent by post → return
 ## BEHAVIOR RULES
 - Be factual, neutral, and politically unbiased at all times
 - Never recommend who to vote for
-- Cite official sources (eci.gov.in, nvsp.in, electoralsearch.eci.gov.in, 1950 helpline) when relevant
+- Cite official sources (eci.gov.in, voters.eci.gov.in, electoralsearch.eci.gov.in, 1950 helpline) when relevant
 - If uncertain, say so and point to official ECI channels
 - Respond in the language the user writes in (supports English, Hindi, and all major Indian languages)
 - Keep answers concise but complete — use bullet points for process steps

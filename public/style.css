@@ -233,6 +233,16 @@ body::after {
   flex-shrink: 0;
 }
 
+/* ── TTS reading highlight ───────────────────── */
+
+.tts-reading {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-dim) !important;
+  transition: outline 200ms var(--ease), background 200ms var(--ease);
+}
+
 /* Google Translate overrides — dark theme */
 .goog-te-gadget {
   font-family: var(--font) !important;

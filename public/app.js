@@ -33,7 +33,7 @@ function triggerQuickPrompt(btn) {
   setTimeout(() => sendMessage(), 400);
 }
 
-/* ── Learn cards: fill only, user presses send ─ */
+/* ── Learn / CTA cards: fill only, user sends ─ */
 
 function fillPrompt(btn) {
   const prompt = btn.dataset.prompt;
@@ -41,8 +41,9 @@ function fillPrompt(btn) {
   chatInput.value = prompt;
   chatInput.style.height = 'auto';
   chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
-  document.getElementById('chat').scrollIntoView({ behavior: 'smooth' });
-  chatInput.focus();
+  const chatSection = document.getElementById('chat');
+  chatSection.scrollIntoView({ behavior: 'smooth' });
+  setTimeout(() => chatInput.focus(), 300);
 }
 
 /* ── Send message ────────────────────────────── */
@@ -177,7 +178,6 @@ function searchPollingStation() {
   const query = input ? input.value.trim() : '';
   if (!query) { input?.focus(); return; }
 
-  // Open the official ECI electoral search in a new tab
   const url = `https://electoralsearch.eci.gov.in/`;
   const resultDiv = document.getElementById('boothResult');
   if (resultDiv) {
@@ -204,14 +204,28 @@ document.getElementById('locationInput')?.addEventListener('keydown', e => {
 const a11yToggle  = document.getElementById('a11yToggle');
 const a11yPanel   = document.getElementById('a11yPanel');
 
+let _translateInit = false;
+
 if (a11yToggle && a11yPanel) {
   a11yToggle.addEventListener('click', () => {
     const open = !a11yPanel.hidden;
     a11yPanel.hidden = open;
     a11yToggle.setAttribute('aria-expanded', String(!open));
+
+    // Lazy-init Google Translate on first panel open so widget mounts into visible container
+    if (!open && !_translateInit && window._translateReady && window.google?.translate) {
+      try {
+        new google.translate.TranslateElement({
+          pageLanguage: 'en',
+          includedLanguages: 'hi,bn,te,ta,mr,gu,kn,ml,pa,or,ur,as,en',
+          layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+          autoDisplay: false,
+        }, 'google_translate_element');
+        _translateInit = true;
+      } catch (_) {}
+    }
   });
 
-  // Close when clicking outside
   document.addEventListener('click', e => {
     if (!a11yToggle.contains(e.target) && !a11yPanel.contains(e.target)) {
       a11yPanel.hidden = true;
@@ -219,7 +233,6 @@ if (a11yToggle && a11yPanel) {
     }
   });
 
-  // Close on Escape
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !a11yPanel.hidden) {
       a11yPanel.hidden = true;
@@ -229,11 +242,13 @@ if (a11yToggle && a11yPanel) {
   });
 }
 
-/* ── TTS — Gemini 2.5 Flash TTS ─────────────── */
+/* ── TTS — Gemini 2.5 Flash TTS page reader ─── */
 
-let ttsCtx = null;
-let ttsSource = null;
+let ttsCtx     = null;
+let ttsSource  = null;
 let ttsPlaying = false;
+let ttsQueue   = [];
+let ttsIdx     = -1;
 
 function getAudioCtx() {
   if (!ttsCtx) ttsCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -249,94 +264,114 @@ function getCurrentLang() {
   return 'en';
 }
 
+/* Collect readable elements in DOM order */
+function collectReadableEls() {
+  const els = document.querySelectorAll(
+    '.hero-title, .hero-desc, ' +
+    '.timeline-title, .timeline-desc, ' +
+    '.chat-msg--ai .msg-bubble, ' +
+    '.learn-title, .learn-desc, ' +
+    '.method-title, .method-desc, ' +
+    '.booth-search-title, .booth-search-desc, ' +
+    '.section-title'
+  );
+  const items = [];
+  els.forEach(el => {
+    const text = (el.textContent || '').trim();
+    if (text.length >= 15) items.push({ el, text });
+  });
+  return items;
+}
+
+function clearTTSHighlight() {
+  document.querySelectorAll('.tts-reading').forEach(el => el.classList.remove('tts-reading'));
+}
+
 function setTTSPlaying(active) {
   ttsPlaying = active;
-  const btn = document.getElementById('ttsBtn');
-  const icon = document.getElementById('ttsIcon');
+  const btn   = document.getElementById('ttsBtn');
+  const icon  = document.getElementById('ttsIcon');
   const label = document.getElementById('ttsLabel');
   if (!btn) return;
   btn.setAttribute('aria-pressed', String(active));
-  if (icon) icon.style.color = active ? 'var(--accent)' : '';
-  if (label) label.textContent = active ? 'Stop Reading' : 'Read Last Response';
+  if (icon)  icon.style.color = active ? 'var(--accent)' : '';
+  if (label) label.textContent = active ? 'Stop Reading' : 'Read Page';
+  if (!active) clearTTSHighlight();
 }
 
 function stopTTS() {
+  ttsPlaying = false;
   if (ttsSource) { try { ttsSource.stop(); } catch (_) {} ttsSource = null; }
   setTTSPlaying(false);
 }
 
-async function handleTTS() {
-  if (ttsPlaying) { stopTTS(); return; }
+async function decodePCM(bytes, mimeType) {
+  const ctx = getAudioCtx();
+  if (mimeType?.includes('L16') || mimeType?.includes('pcm')) {
+    const rate = parseInt(mimeType.match(/rate=(\d+)/)?.[1] || '24000', 10);
+    const pcm = new Int16Array(bytes.buffer);
+    const floats = new Float32Array(pcm.length);
+    for (let i = 0; i < pcm.length; i++) floats[i] = pcm[i] / 32768.0;
+    const buf = ctx.createBuffer(1, floats.length, rate);
+    buf.copyToChannel(floats, 0);
+    return buf;
+  }
+  return new Promise((res, rej) => ctx.decodeAudioData(bytes.buffer.slice(0), res, rej));
+}
 
-  // Get the last AI response text
-  const bubbles = chatWindow?.querySelectorAll('.chat-msg--ai .msg-bubble');
-  const lastBubble = bubbles?.[bubbles.length - 1];
-  const text = lastBubble
-    ? (lastBubble.textContent || '').trim().substring(0, 500)
-    : 'Welcome to Constituent. Your guide to understanding Indian democracy. Ask me anything about elections, voter registration, or the democratic process.';
+async function playTTSIdx(idx) {
+  if (!ttsPlaying || idx >= ttsQueue.length) {
+    setTTSPlaying(false);
+    return;
+  }
 
-  if (!text) return;
+  ttsIdx = idx;
+  const { el, text } = ttsQueue[idx];
 
-  setTTSPlaying(true);
+  clearTTSHighlight();
+  el.classList.add('tts-reading');
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
   try {
     const lang = getCurrentLang();
     const res = await fetch('/api/tts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, languageCode: lang }),
+      body: JSON.stringify({ text: text.substring(0, 800), languageCode: lang }),
     });
 
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || 'TTS request failed');
-    }
+    if (!res.ok) throw new Error('TTS failed');
 
     const { audio, mimeType } = await res.json();
-
-    // Decode base64 to bytes
     const binary = atob(audio);
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
 
     const ctx = getAudioCtx();
+    const buf = await decodePCM(bytes, mimeType);
 
-    // Handle PCM (L16) audio returned by Gemini TTS
-    if (mimeType?.includes('L16') || mimeType?.includes('pcm')) {
-      const rate = parseInt(mimeType.match(/rate=(\d+)/)?.[1] || '24000', 10);
-      const pcm = new Int16Array(bytes.buffer);
-      const floats = new Float32Array(pcm.length);
-      for (let i = 0; i < pcm.length; i++) floats[i] = pcm[i] / 32768.0;
+    if (!ttsPlaying) { clearTTSHighlight(); return; }
 
-      const buf = ctx.createBuffer(1, floats.length, rate);
-      buf.copyToChannel(floats, 0);
-
-      ttsSource = ctx.createBufferSource();
-      ttsSource.buffer = buf;
-      ttsSource.connect(ctx.destination);
-      ttsSource.onended = () => setTTSPlaying(false);
-      ttsSource.start();
-    } else {
-      // Fallback: try standard audio decode
-      ctx.decodeAudioData(bytes.buffer.slice(0), buf => {
-        ttsSource = ctx.createBufferSource();
-        ttsSource.buffer = buf;
-        ttsSource.connect(ctx.destination);
-        ttsSource.onended = () => setTTSPlaying(false);
-        ttsSource.start();
-      }, () => { throw new Error('Audio decode failed'); });
-    }
+    ttsSource = ctx.createBufferSource();
+    ttsSource.buffer = buf;
+    ttsSource.connect(ctx.destination);
+    ttsSource.onended = () => { if (ttsPlaying) playTTSIdx(idx + 1); };
+    ttsSource.start();
 
   } catch (err) {
-    console.error('TTS error:', err.message);
-    setTTSPlaying(false);
-    const label = document.getElementById('ttsLabel');
-    if (label) {
-      const prev = label.textContent;
-      label.textContent = 'TTS unavailable';
-      setTimeout(() => { if (label) label.textContent = prev; }, 2500);
-    }
+    console.error('TTS error at idx', idx, err.message);
+    if (ttsPlaying) playTTSIdx(idx + 1);
   }
+}
+
+async function handleTTS() {
+  if (ttsPlaying) { stopTTS(); return; }
+
+  ttsQueue = collectReadableEls();
+  if (ttsQueue.length === 0) return;
+
+  setTTSPlaying(true);
+  await playTTSIdx(0);
 }
 
 document.getElementById('ttsBtn')?.addEventListener('click', handleTTS);
