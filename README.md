@@ -25,16 +25,11 @@ Built for **Prompt Wars 2025** (Hack2Skill) — Challenge: *Election Process Ass
 - Server-side API proxy — key never exposed to client
 
 ### Text-to-Speech (Gemini 2.5 Flash TTS)
-- Reads the last AI response aloud using `gemini-2.5-flash-preview-tts`
+- Reads the full page aloud using `gemini-2.5-flash-preview-tts` — hero, timeline, knowledge base, AI responses
 - Voice: Aoede (natural, conversational)
-- Language-aware: follows active page translation (speaks in the translated language)
+- Element-by-element reading with saffron highlight on the currently spoken element
 - PCM audio decoded in-browser via Web Audio API (no external audio library)
-- Toggle button in the accessibility panel — starts and stops playback
-
-### Page Translation (Google Translate Element)
-- Translate entire page into 13 Indian languages: Hindi, Bengali, Telugu, Tamil, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia, Urdu, Assamese
-- Powered by Google Translate Element API (free, no key required)
-- Integrated into the accessibility dropdown in the navigation header
+- Toggle in the accessibility dropdown — click once to start, again to stop
 
 ### Interactive Election Timeline
 - Visual 10-step Lok Sabha election process
@@ -62,8 +57,7 @@ Built for **Prompt Wars 2025** (Hack2Skill) — Challenge: *Election Process Ass
 | Service | Model / API | How Used |
 |---|---|---|
 | **Gemini 3.1 Flash Lite** | `gemini-3.1-flash-lite-preview` | AI election assistant chat |
-| **Gemini 2.5 Flash TTS** | `gemini-2.5-flash-preview-tts` | Text-to-speech for AI responses |
-| **Google Translate Element API** | — | Full-page translation into 13 Indian languages |
+| **Gemini 2.5 Flash TTS** | `gemini-2.5-flash-preview-tts` | Page reader — TTS for all page content |
 | **Google Fonts (Inter)** | — | Typography across the entire UI |
 
 ---
@@ -207,7 +201,7 @@ election-assistant/
 | **Efficiency** | Streaming AI responses, `compression` middleware, singleton Gemini client, static file caching |
 | **Testing** | `test.js` covering health (model name assertions), static assets, chat/TTS validation, security headers |
 | **Accessibility** | Skip-to-content, `<main>` landmark, ARIA labels, focus management, TTS readout, page translation |
-| **Google Services** | Gemini 3.1 Flash Lite (chat), Gemini 2.5 Flash TTS (voice), Google Translate (13 languages), Google Fonts |
+| **Google Services** | Gemini 3.1 Flash Lite (chat), Gemini 2.5 Flash TTS (page reader), Google Fonts |
 
 ---
 

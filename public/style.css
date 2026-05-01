@@ -110,8 +110,6 @@ body::after {
   top: 16px;
 }
 
-/* ── Google Translate widget ─────────────────── */
-
 /* ── Accessibility dropdown ──────────────────── */
 
 .a11y-wrapper {
@@ -186,15 +184,6 @@ body::after {
   margin-bottom: 8px;
 }
 
-.a11y-translate-el {
-  min-height: 32px;
-}
-
-.a11y-sep {
-  height: 1px;
-  background: var(--border);
-  margin: 4px 0;
-}
 
 .a11y-tts-btn {
   width: 100%;
@@ -242,35 +231,6 @@ body::after {
   background: var(--accent-dim) !important;
   transition: outline 200ms var(--ease), background 200ms var(--ease);
 }
-
-/* Google Translate overrides — dark theme */
-.goog-te-gadget {
-  font-family: var(--font) !important;
-  font-size: 12px !important;
-  color: var(--text-secondary) !important;
-}
-.goog-te-gadget-simple {
-  background: var(--glass) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: var(--radius-sm) !important;
-  padding: 4px 10px !important;
-  cursor: pointer !important;
-  white-space: nowrap;
-}
-.goog-te-gadget-simple:hover {
-  border-color: var(--border-hover) !important;
-  background: var(--glass-hover) !important;
-}
-.goog-te-gadget-simple .goog-te-menu-value {
-  color: var(--text-secondary) !important;
-}
-.goog-te-gadget-simple .goog-te-menu-value span:first-child {
-  color: var(--text-primary) !important;
-}
-.goog-te-gadget img { display: none !important; }
-.goog-te-gadget > span > a { display: none !important; }
-body > .skiptranslate { display: none !important; }
-body { top: 0 !important; }
 
 /* ── Layout ─────────────────────────────────── */
 

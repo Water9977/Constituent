@@ -25,22 +25,11 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: [
-        "'self'",
-        "'unsafe-inline'",
-        'https://translate.googleapis.com',
-        'https://translate.google.com',
-        'https://*.gstatic.com',
-      ],
-      styleSrc: [
-        "'self'",
-        "'unsafe-inline'",
-        'https://fonts.googleapis.com',
-        'https://translate.googleapis.com',
-        'https://*.gstatic.com',
-      ],
+      scriptSrc: ["'self'", "'unsafe-inline'"],
+      scriptSrcAttr: ["'unsafe-inline'"],  // allow onclick/onkeydown attributes
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-      imgSrc: ["'self'", 'data:', 'https://*.google.com', 'https://*.googleapis.com', 'https://*.gstatic.com'],
+      imgSrc: ["'self'", 'data:'],
       frameSrc: ["'none'"],
       connectSrc: ["'self'"],
     },

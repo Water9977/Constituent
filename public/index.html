@@ -9,12 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
-  <!-- Google Translate: mark ready so app.js can lazy-init on first panel open -->
-  <script>
-    window._translateReady = false;
-    function googleTranslateElementInit() { window._translateReady = true; }
-  </script>
-  <script src="https://translate.googleapis.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+
 </head>
 <body>
 
@@ -59,23 +54,8 @@
           </button>
 
           <div class="a11y-panel" id="a11yPanel" hidden>
-            <!-- Translate section -->
-            <div class="a11y-section">
-              <div class="a11y-section-label">
-                <!-- Globe / translate icon -->
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2"/>
-                  <path d="M1.5 7h11M7 1.5c-1.5 1.5-2.5 3.2-2.5 5.5s1 4 2.5 5.5M7 1.5c1.5 1.5 2.5 3.2 2.5 5.5s-1 4-2.5 5.5" stroke="currentColor" stroke-width="1.2"/>
-                </svg>
-                <span>Translate Page</span>
-              </div>
-              <div id="google_translate_element" class="a11y-translate-el"></div>
-            </div>
-
-            <div class="a11y-sep" aria-hidden="true"></div>
-
             <!-- TTS section -->
-            <button class="a11y-tts-btn" id="ttsBtn" aria-pressed="false" aria-label="Read last AI response aloud using Gemini 2.5 Flash TTS">
+            <button class="a11y-tts-btn" id="ttsBtn" aria-pressed="false" aria-label="Read page aloud using Gemini 2.5 Flash TTS">
               <div class="a11y-section-label">
                 <!-- Speaker / sound-wave icon -->
                 <svg id="ttsIcon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">

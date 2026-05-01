@@ -204,26 +204,11 @@ document.getElementById('locationInput')?.addEventListener('keydown', e => {
 const a11yToggle  = document.getElementById('a11yToggle');
 const a11yPanel   = document.getElementById('a11yPanel');
 
-let _translateInit = false;
-
 if (a11yToggle && a11yPanel) {
   a11yToggle.addEventListener('click', () => {
     const open = !a11yPanel.hidden;
     a11yPanel.hidden = open;
     a11yToggle.setAttribute('aria-expanded', String(!open));
-
-    // Lazy-init Google Translate on first panel open so widget mounts into visible container
-    if (!open && !_translateInit && window._translateReady && window.google?.translate) {
-      try {
-        new google.translate.TranslateElement({
-          pageLanguage: 'en',
-          includedLanguages: 'hi,bn,te,ta,mr,gu,kn,ml,pa,or,ur,as,en',
-          layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
-          autoDisplay: false,
-        }, 'google_translate_element');
-        _translateInit = true;
-      } catch (_) {}
-    }
   });
 
   document.addEventListener('click', e => {
@@ -255,14 +240,6 @@ function getAudioCtx() {
   return ttsCtx;
 }
 
-function getCurrentLang() {
-  const cookie = document.cookie.split(';').find(c => c.trim().startsWith('googtrans='));
-  if (cookie) {
-    const parts = decodeURIComponent(cookie.trim().split('=')[1]).split('/');
-    return parts[parts.length - 1] || 'en';
-  }
-  return 'en';
-}
 
 /* Collect readable elements in DOM order */
 function collectReadableEls() {
@@ -333,11 +310,10 @@ async function playTTSIdx(idx) {
   el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
   try {
-    const lang = getCurrentLang();
     const res = await fetch('/api/tts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: text.substring(0, 800), languageCode: lang }),
+      body: JSON.stringify({ text: text.substring(0, 800) }),
     });
 
     if (!res.ok) throw new Error('TTS failed');
