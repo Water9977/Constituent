@@ -9,8 +9,26 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <!-- Google Translate Element -->
+  <script>
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement(
+        {
+          pageLanguage: 'en',
+          includedLanguages: 'hi,bn,te,ta,mr,gu,kn,ml,pa,or,ur,as,en',
+          layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+          autoDisplay: false,
+        },
+        'google_translate_element'
+      );
+    }
+  </script>
+  <script src="https://translate.googleapis.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
 </head>
 <body>
+
+  <!-- Skip to main content (accessibility) -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- HEADER -->
   <header class="header" role="banner">
@@ -30,10 +48,13 @@
         <a href="#timeline" class="nav-link">Timeline</a>
         <a href="#find-booth" class="nav-link">Find Booth</a>
         <a href="#learn" class="nav-link">Learn</a>
+        <div id="google_translate_element" class="translate-widget" aria-label="Translate page"></div>
       </nav>
       <a href="#chat" class="btn btn-primary btn-sm nav-cta">Ask a Question</a>
     </div>
   </header>
+
+  <main id="main-content">
 
   <!-- HERO -->
   <section class="hero" aria-label="Introduction">
@@ -45,7 +66,7 @@
         </svg>
         Powered by Gemini AI · India's 2024 Election Data
       </div>
-      <h1 class="hero-title">Understand India's<br/>Democratic Process</h1>
+      <h1 class="hero-title">Understand <span>India's</span><br/>Democratic Process</h1>
       <p class="hero-desc">From voter registration to result declaration — your complete guide to Indian elections. Ask questions, explore timelines, find your polling booth.</p>
       <div class="hero-actions">
         <a href="#chat" class="btn btn-primary">Ask the AI Assistant</a>
@@ -572,6 +593,8 @@
       </div>
     </div>
   </section>
+
+  </main><!-- /#main-content -->
 
   <!-- FOOTER -->
   <footer class="footer" role="contentinfo">

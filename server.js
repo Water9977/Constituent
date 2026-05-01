@@ -1,4 +1,8 @@
+import { config as dotenvConfig } from 'dotenv';
 import express from 'express';
+import helmet from 'helmet';
+import compression from 'compression';
+import rateLimit from 'express-rate-limit';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -6,12 +10,88 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Load .env from the same directory as server.js (works regardless of CWD)
+dotenvConfig({ path: path.join(__dirname, '.env') });
+
 const app = express();
 const PORT = process.env.PORT || 8080;
+const MODEL_NAME = 'gemini-3.1-flash-lite-preview';
 
-app.use(express.json({ limit: '10kb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+/* ── Security ────────────────────────────────── */
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: [
+        "'self'",
+        "'unsafe-inline'",                        // Google Translate widget
+        'https://translate.googleapis.com',
+        'https://translate.google.com',
+        'https://*.gstatic.com',
+      ],
+      styleSrc: [
+        "'self'",
+        "'unsafe-inline'",
+        'https://fonts.googleapis.com',
+        'https://translate.googleapis.com',
+        'https://*.gstatic.com',
+      ],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+      imgSrc: [
+        "'self'",
+        'data:',
+        'https://*.google.com',
+        'https://*.googleapis.com',
+        'https://*.gstatic.com',
+      ],
+      frameSrc: ['https://maps.google.com', 'https://www.google.com'],
+      connectSrc: ["'self'"],
+    },
+  },
+  crossOriginEmbedderPolicy: false,   // required for Maps iframe
+}));
 
+/* ── Performance ─────────────────────────────── */
+app.use(compression());
+
+/* ── Rate limiting ───────────────────────────── */
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,   // 1 minute window
+  max: 20,               // 20 AI requests per minute per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Please wait a moment and try again.' },
+});
+
+const globalLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+app.use(globalLimiter);
+app.use('/api/chat', apiLimiter);
+
+/* ── Body parsing ────────────────────────────── */
+app.use(express.json({ limit: '8kb' }));
+
+/* ── Static files ────────────────────────────── */
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: process.env.NODE_ENV === 'production' ? '1d' : 0,
+  etag: true,
+}));
+
+/* ── Gemini AI client (singleton) ────────────── */
+let genAIClient = null;
+function getGenAI() {
+  if (!genAIClient && process.env.GEMINI_API_KEY) {
+    genAIClient = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  }
+  return genAIClient;
+}
+
+/* ── System prompt ───────────────────────────── */
 const SYSTEM_PROMPT = `You are VoteGuide — an expert, neutral assistant on India's democratic election system. You help citizens understand elections clearly and practically.
 
 ## YOUR KNOWLEDGE BASE
@@ -31,7 +111,7 @@ const SYSTEM_PROMPT = `You are VoteGuide — an expert, neutral assistant on Ind
 - CEC removable only by Parliament impeachment (like a Supreme Court judge)
 - Current setup since 1993 when multi-member commission was established
 
-### LOK SABHA ELECTION TIMELINE (14 STAGES)
+### LOK SABHA ELECTION TIMELINE
 1. **Dissolution**: Lok Sabha dissolved (automatic at 5 years or early by President on PM's advice)
 2. **Schedule Announcement**: ECI press conference announces all dates; MCC activates immediately
 3. **Model Code of Conduct (MCC)**: No misuse of government machinery, no religious/caste appeals, spending limits enforced
@@ -70,19 +150,7 @@ const SYSTEM_PROMPT = `You are VoteGuide — an expert, neutral assistant on Ind
 
 ### POLLING DAY — WHAT TO CARRY
 Primary: EPIC (Voter ID card)
-Alternatives (any original):
-1. Aadhaar card
-2. PAN card
-3. Passport
-4. Driving license
-5. Bank/Post Office passbook with photo
-6. Pension document with photo
-7. MGNREGA Job Card
-8. Government/PSU service ID
-9. Ayushman Bharat/health insurance smart card
-10. Disability (UDID) card
-11. Smart cards issued by Labour Ministry
-12. Service Identity Cards with photo
+Alternatives (any original): Aadhaar, PAN, Passport, Driving license, Bank/Post Office passbook with photo, Pension document with photo, MGNREGA Job Card, Government/PSU service ID, Ayushman Bharat smart card, Disability (UDID) card
 
 ### EVMs AND VVPATs
 - **EVM**: Control Unit (officer) + Ballot Unit (voter booth); max 5 votes/minute; standalone (no internet)
@@ -99,7 +167,6 @@ Alternatives (any original):
 ### POSTAL BALLOT
 Eligible: Armed forces, paramilitary, govt employees abroad, age 80+, persons with disabilities, media persons, election duty staff
 Process: File Form 12D with Returning Officer → ballot sent by post → return by counting day
-ETPBMS: Electronic system for service voters
 
 ### 2024 LOK SABHA KEY FACTS
 - 7 phases: April 19 – June 1, 2024
@@ -114,76 +181,95 @@ ETPBMS: Electronic system for service voters
 - If uncertain, say so and point to official ECI channels
 - Support questions in both English and Hindi (respond in the language the user writes in)
 - Keep answers concise but complete — use bullet points for process steps
-- Always emphasize the civic importance of voting
+- Always emphasize the civic importance of voting`;
 
-## WHAT YOU CAN HELP WITH
-- Understanding any part of the Indian election process
-- Voter registration guidance
-- Finding polling stations
-- Understanding EVM/VVPAT technology
-- Eligibility questions
-- Explaining election types (Lok Sabha vs Vidhan Sabha etc.)
-- MCC, NOTA, postal ballots
-- 2024 election results and context`;
+/* ── Input sanitizer ─────────────────────────── */
+function sanitizeMessage(msg) {
+  return msg
+    .trim()
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '') // strip control chars
+    .substring(0, 1000);                                  // hard cap at 1000 chars
+}
 
+/* ── POST /api/chat ──────────────────────────── */
 app.post('/api/chat', async (req, res) => {
   const { message, history } = req.body;
 
-  if (!message || typeof message !== 'string' || message.trim().length === 0) {
-    return res.status(400).json({ error: 'Message is required' });
+  if (!message || typeof message !== 'string') {
+    return res.status(400).json({ error: 'Message is required.' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  const clean = sanitizeMessage(message);
+  if (clean.length === 0) {
+    return res.status(400).json({ error: 'Message cannot be empty.' });
+  }
+
+  const genAI = getGenAI();
+  if (!genAI) {
     return res.status(503).json({ error: 'AI service not configured. Please set GEMINI_API_KEY.' });
   }
 
   try {
-    const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
-      model: 'gemini-1.5-flash',
+      model: MODEL_NAME,
       systemInstruction: SYSTEM_PROMPT,
+      generationConfig: {
+        maxOutputTokens: 1024,
+        temperature: 0.4,
+        topP: 0.85,
+      },
     });
 
-    const chatHistory = (history || []).map(msg => ({
-      role: msg.role,
-      parts: [{ text: msg.content }],
-    }));
+    const chatHistory = Array.isArray(history)
+      ? history.slice(-10).map(msg => ({
+          role: msg.role === 'model' ? 'model' : 'user',
+          parts: [{ text: String(msg.content).substring(0, 2000) }],
+        }))
+      : [];
 
     const chat = model.startChat({ history: chatHistory });
 
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Transfer-Encoding', 'chunked');
+    res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
 
-    const result = await chat.sendMessageStream(message.trim());
-
+    const result = await chat.sendMessageStream(clean);
     for await (const chunk of result.stream) {
       const text = chunk.text();
-      if (text) {
-        res.write(text);
-      }
+      if (text) res.write(text);
     }
-
     res.end();
+
   } catch (err) {
-    console.error('Gemini error:', err.message);
+    console.error('[chat]', err.message);
     if (!res.headersSent) {
-      res.status(500).json({ error: 'Failed to get AI response. Please try again.' });
+      const status = err.message?.includes('quota') ? 429 : 500;
+      res.status(status).json({ error: 'Failed to get AI response. Please try again.' });
     } else {
       res.end();
     }
   }
 });
 
+/* ── GET /api/health ─────────────────────────── */
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'VoteGuide India', timestamp: new Date().toISOString() });
+  res.json({
+    status: 'ok',
+    service: 'VoteGuide India',
+    model: MODEL_NAME,
+    aiReady: !!process.env.GEMINI_API_KEY,
+    timestamp: new Date().toISOString(),
+  });
 });
 
+/* ── SPA fallback ────────────────────────────── */
 app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
+/* ── Start ───────────────────────────────────── */
 app.listen(PORT, () => {
-  console.log(`VoteGuide running on http://localhost:${PORT}`);
+  const ready = process.env.GEMINI_API_KEY ? '✓ AI ready' : '⚠ GEMINI_API_KEY not set';
+  console.log(`VoteGuide running on http://localhost:${PORT}  ${ready}`);
 });
